@@ -1,0 +1,65 @@
+apiVersion: pool.kubevirt.io/v1alpha1
+kind: VirtualMachinePool
+metadata:
+  name: vm-pool-test
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      kubevirt.io/vmpool: "vm-pool-test"
+  virtualMachineTemplate:
+    metadata:
+      labels:
+        ocpvirt.io/vm: vm-bootc-ocpvirt
+        kubevirt.io/vmpool: vm-pool-test
+      name: vm-test
+    spec:
+      dataVolumeTemplates:
+      - metadata:
+          name: vm-test-dv
+        spec:
+          pvc:
+            accessModes:
+              - ReadWriteMany
+            resources:
+              requests:
+                storage: 20Gi
+            storageClassName: ocs-storagecluster-cephfs
+          source:
+            registry:
+              url: 'docker://quay.io/kubealex/image-mode-cicd:kubevirt-qcow2'
+      runStrategy: Always
+      template:
+        metadata:
+          labels:
+            ocpvirt.io/vm: vm-test
+            kubevirt.io/vmpool: vm-pool-test
+        spec:
+          domain:
+            devices:
+              disks:
+              - disk:
+                  bus: virtio
+                name: datavolumedisk1
+              - disk:
+                  bus: virtio
+                name: environment-disk-configmap
+            resources:
+              requests:
+                memory: "2Gi"
+            firmware:
+              bootloader:
+                efi:
+                  secureBoot: false
+            cpu:
+              cores: 2
+          terminationGracePeriodSeconds: 0
+          volumes:
+          - dataVolume:
+              name: vm-test-dv
+            name: datavolumedisk1
+          #### ADD HERE THE REFERENCE TO THE CONFIGMAP WITH THE FILES
+          - configMap:
+              name: CONFIGMAP_NAME
+            name: environment-disk-configmap
+          #### ADD MULTIPLE DISKS AS NEEDED (LIKE THE ONE FOR /var)

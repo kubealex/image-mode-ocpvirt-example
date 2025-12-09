@@ -1,0 +1,28 @@
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vm-pool-test-ssh
+spec:
+  type: ClusterIP
+  selector:
+    kubevirt.io/vmpool: vm-pool-test
+  ports:
+    - protocol: TCP
+      port: 2222
+      targetPort: 22
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vm-pool-test-http
+spec:
+  type: ClusterIP
+  selector:
+    kubevirt.io/vmpool: vm-pool-test
+  ports:
+    - name: http
+      protocol: TCP
+      port: 8080
+      targetPort: 80

@@ -1,0 +1,11 @@
+kind: Route
+apiVersion: route.openshift.io/v1
+metadata:
+  name: vm-pool-route
+spec:
+  host: vm-pool-route-vm-playground.apps.ocp.ocpdemo.labs
+  to:
+    kind: Service
+    name: vm-pool-test-http
+  port:
+    targetPort: http
